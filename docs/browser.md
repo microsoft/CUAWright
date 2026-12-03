@@ -20,3 +20,26 @@ finishing. The `image_qa` and `self_reflection` tools use the run's configured m
 When running a tool separately, pass `--model-config` with an absolute path to a
 private YAML file containing your `model:` settings. Keep that file outside the
 checkout and results directory.
+
+## Hosted CDP endpoints
+
+The live-browser environment can attach to a provider-managed browser-level
+`ws://` or `wss://` endpoint. Export the complete URL, including its path and
+authentication query, and configure the local-browser modifier as follows:
+
+```bash
+export BROWSER_CDP_URL="<provider-issued-wss-url>"
+```
+
+```yaml
+environment:
+  environment_class: local_browser
+  browser_mode: local_cdp
+  local_cdp_auto_start: false
+  local_cdp_new_page: true
+```
+
+Set `local_cdp_auto_start: false` for hosted endpoints so CUAWright connects to
+the provider instead of trying to launch a local browser. For a reproducible
+setup, [Cloudbrowser's connection guide](https://cloudbrowser.tv/docs/connections)
+shows how to create this kind of endpoint.

@@ -70,6 +70,10 @@ def _local_cdp_json_url(cdp_url: str, path: str) -> str:
     return f"{_local_cdp_origin(cdp_url).rstrip('/')}{path}"
 
 
+def _uses_direct_cdp_socket(cdp_url: str) -> bool:
+    return (urlparse(cdp_url).scheme or "").lower() in {"ws", "wss"}
+
+
 def _local_cdp_page_targets(cdp_url: str, *, timeout_seconds: float = 0.5) -> list[dict[str, Any]]:
     try:
         with _urlopen_local_cdp(
@@ -91,6 +95,8 @@ def _local_cdp_page_targets(cdp_url: str, *, timeout_seconds: float = 0.5) -> li
 
 
 def _ensure_local_cdp_page_target(cdp_url: str, *, timeout_seconds: float = 1.0) -> None:
+    if _uses_direct_cdp_socket(cdp_url):
+        return
     if _local_cdp_page_targets(cdp_url, timeout_seconds=timeout_seconds):
         return
 
@@ -260,6 +266,8 @@ class LocalBrowserEnvironment:
         return loop.run_until_complete(coro)
 
     def _ensure_local_cdp_browser(self) -> None:
+        if _uses_direct_cdp_socket(self.config.local_cdp_url):
+            return
         if _is_local_cdp_available(self.config.local_cdp_url):
             return
         if not self.config.local_cdp_auto_start:
