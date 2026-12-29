@@ -396,6 +396,7 @@ class DefaultAgent:
         self.messages = []
         self.n_calls = 0
         self.n_format_errors = 0
+        compacted_at = 0
         self.add_messages(
             self.model.format_message(role="system", content=self._render_template(self.config.system_template)),
             self.model.format_message(role="user", content=self._render_template(self.config.instance_template)),
@@ -426,9 +427,12 @@ class DefaultAgent:
                 break
             if (
                 self.config.summary_every_n_steps > 0
-                and self.n_calls > 0
+                and self.n_calls > compacted_at
                 and self.n_calls % self.config.summary_every_n_steps == 0
             ):
+                # A turn that raised (e.g. FormatError) leaves n_calls unchanged;
+                # compact once per step count so its feedback is not wiped.
+                compacted_at = self.n_calls
                 self._compact_history()
                 self.save(self.config.output_path)
         return self.messages[-1].get("extra", {})
